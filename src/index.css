@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-obsidian: #050505;
+    --surface-card: #0D1117;
+    --accent-emerald: #39FF14;
+    --accent-amber: #FFB703;
+    --accent-bronze: #E07A5F;
+    color-scheme: dark;
+  }
+
+  html,
+  body {
+    background-color: #050505;
+    color: #f4f4f5;
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    overflow-x: hidden;
+  }
+}
+
+.font-display {
+  font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+}
+
+.font-mono-tech {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.font-malayalam {
+  font-family: 'Noto Sans Malayalam', 'Inter', system-ui, sans-serif;
+}
+
+/* Subtle botanical ambient grid background */
+.flora-grid-bg {
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(57, 255, 20, 0.08), transparent 48%),
+    radial-gradient(circle at 85% 25%, rgba(255, 183, 3, 0.06), transparent 40%),
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 42px 42px, 42px 42px;
+  background-position: center top, center top, center top, center top;
+}
+
+.neon-emerald-glow {
+  box-shadow: 0 0 24px rgba(57, 255, 20, 0.14), inset 0 1px 0 rgba(57, 255, 20, 0.12);
+}
+
+.amber-card-glow {
+  box-shadow: 0 0 24px rgba(255, 183, 3, 0.1), inset 0 1px 0 rgba(255, 183, 3, 0.1);
+}
+
+/* Custom minimal dark scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #050505;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1f2937;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(57, 255, 20, 0.45);
+}
+
