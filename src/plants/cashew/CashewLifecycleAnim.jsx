@@ -464,9 +464,13 @@ export default function CashewLifecycleAnim({ onSequenceComplete }) {
 
   useEffect(() => {
     const currentStage = STAGES[stage];
-    if (!currentStage || currentStage.duration === null) {
-      onCompleteRef.current?.();
-      return undefined;
+    if (!currentStage) return undefined;
+
+    if (currentStage.duration === null) {
+      const doneTimer = window.setTimeout(() => {
+        onCompleteRef.current?.();
+      }, 1150);
+      return () => window.clearTimeout(doneTimer);
     }
 
     const timer = window.setTimeout(() => {
@@ -499,20 +503,7 @@ export default function CashewLifecycleAnim({ onSequenceComplete }) {
         className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#39FF14]/60 to-transparent"
       />
 
-      <div className="relative z-10 flex items-center justify-between gap-3 px-4 pt-4 sm:px-6 sm:pt-5">
-        <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#050505]/80 px-3 py-1.5 backdrop-blur-sm">
-          <span
-            className={`h-2 w-2 rounded-full ${
-              isFinalCrest
-                ? 'bg-[#39FF14] shadow-[0_0_10px_#39FF14]'
-                : 'animate-pulse bg-[#FFB703] shadow-[0_0_10px_#FFB703]'
-            }`}
-          />
-          <span className="font-mono-tech text-[11px] font-medium tracking-wider text-zinc-200 uppercase sm:text-xs">
-            {activeStage.label}
-          </span>
-        </div>
-
+      <div className="relative z-10 flex items-center justify-end px-4 pt-4 sm:px-6 sm:pt-5">
         <button
           type="button"
           onClick={handleReplay}
@@ -612,7 +603,7 @@ export default function CashewLifecycleAnim({ onSequenceComplete }) {
 
         <div className="flex min-h-[34px] items-center justify-center">
           <AnimatePresence mode="wait">
-            {isFinalCrest ? (
+            {isFinalCrest && (
               <motion.div
                 key={`badge-${runId}`}
                 initial={{ opacity: 0, y: 8, scale: 0.94 }}
@@ -626,16 +617,6 @@ export default function CashewLifecycleAnim({ onSequenceComplete }) {
                   SPECIES VERIFIED · FLORA ARCHIVE
                 </span>
               </motion.div>
-            ) : (
-              <motion.p
-                key={`status-${stage}`}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className="font-mono-tech text-[11px] tracking-widest text-zinc-500 uppercase"
-              >
-                Life-Cycle Time-Lapse · Stage {activeStage.code} / 05
-              </motion.p>
             )}
           </AnimatePresence>
         </div>
@@ -651,8 +632,8 @@ export default function CashewLifecycleAnim({ onSequenceComplete }) {
                 key={step.id}
                 type="button"
                 onClick={() => handleSelectStage(idx)}
-                className="group flex cursor-pointer flex-col gap-1.5 text-left focus:outline-none"
-                title={step.label}
+                className="group cursor-pointer py-1 focus:outline-none"
+                aria-label={step.label}
               >
                 <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-white/10">
                   {isPast && <div className="h-full w-full rounded-full bg-[#39FF14]" />}
@@ -670,26 +651,10 @@ export default function CashewLifecycleAnim({ onSequenceComplete }) {
                       key={`crest-fill-${runId}`}
                       initial={{ width: '0%' }}
                       animate={{ width: '100%' }}
-                      transition={{ duration: 0.45, ease: 'easeOut' }}
+                      transition={{ duration: 1.15, ease: 'easeOut' }}
                       className="h-full rounded-full bg-[#39FF14] shadow-[0_0_10px_#39FF14]"
                     />
                   )}
-                </div>
-                <div className="flex items-center justify-between gap-1">
-                  <span
-                    className={`font-mono-tech text-[10px] font-semibold transition-colors ${
-                      isCurrent ? 'text-[#39FF14]' : isPast ? 'text-zinc-300' : 'text-zinc-500 group-hover:text-zinc-300'
-                    }`}
-                  >
-                    {step.code}
-                  </span>
-                  <span
-                    className={`hidden truncate text-[10px] transition-colors sm:inline ${
-                      isCurrent ? 'text-zinc-100' : isPast ? 'text-zinc-400' : 'text-zinc-600 group-hover:text-zinc-400'
-                    }`}
-                  >
-                    {step.shortLabel}
-                  </span>
                 </div>
               </button>
             );
