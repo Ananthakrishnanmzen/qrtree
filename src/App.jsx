@@ -19,6 +19,7 @@ import {
   Trees,
 } from 'lucide-react';
 import { PLANTS_LIST, PLANTS_REGISTRY } from './plants/index.js';
+import siteLogo from '../logo.png';
 
 async function copyTextToClipboard(text) {
   if (navigator.clipboard && window.isSecureContext) {
@@ -40,22 +41,17 @@ async function copyTextToClipboard(text) {
 function TopNavBar() {
   return (
     <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#050505]/85 backdrop-blur-md">
-      <div className="mx-auto flex max-w-4xl items-center px-4 py-3 sm:px-6">
+      <div className="mx-auto flex max-w-4xl items-center px-4 py-2.5 sm:px-6 sm:py-3">
         <Link
           to="/"
-          className="group flex items-center gap-2.5 focus:outline-none"
+          aria-label="GreenScan Home"
+          className="group inline-flex items-center focus:outline-none"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#39FF14]/35 bg-[#0D1117] text-[#39FF14] shadow-[0_0_16px_rgba(57,255,20,0.14)] transition group-hover:border-[#39FF14]/75">
-            <QrCode className="h-4 w-4" />
-          </span>
-          <div className="leading-tight">
-            <p className="font-display text-sm font-semibold tracking-tight text-zinc-100 transition-colors group-hover:text-[#39FF14]">
-              Campus Flora
-            </p>
-            <p className="font-mono-tech text-[10px] tracking-[0.16em] text-zinc-500 uppercase">
-              QR Botanical Archive
-            </p>
-          </div>
+          <img
+            src={siteLogo}
+            alt="GreenScan"
+            className="h-9 w-auto object-contain transition duration-200 group-hover:drop-shadow-[0_0_12px_rgba(57,255,20,0.45)] sm:h-11"
+          />
         </Link>
       </div>
     </header>
