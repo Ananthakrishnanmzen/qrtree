@@ -1,6 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { RotateCcw, ShieldCheck } from 'lucide-react';
+import { motion } from 'framer-motion';
+import IntroStageShell from '../../components/IntroStageShell.jsx';
 
 const STAGES = [
   { id: 0, code: '01', label: '01 · Purple Berry Drop', shortLabel: 'Berry Drop', duration: 1300 },
@@ -449,76 +448,22 @@ function StageFourCrest() {
   );
 }
 
-export default function MangosteenLifecycleAnim({ onSequenceComplete }) {
-  const [stage, setStage] = useState(0);
-  const [runId, setRunId] = useState(0);
-  const onCompleteRef = useRef(onSequenceComplete);
-
-  useEffect(() => {
-    onCompleteRef.current = onSequenceComplete;
-  }, [onSequenceComplete]);
-
-  useEffect(() => {
-    const currentStage = STAGES[stage];
-    if (!currentStage) return undefined;
-
-    if (currentStage.duration === null) {
-      const doneTimer = window.setTimeout(() => {
-        onCompleteRef.current?.();
-      }, 1150);
-      return () => window.clearTimeout(doneTimer);
-    }
-
-    const timer = window.setTimeout(() => {
-      setStage((prev) => Math.min(prev + 1, STAGES.length - 1));
-    }, currentStage.duration);
-
-    return () => window.clearTimeout(timer);
-  }, [stage, runId]);
-
-  const handleReplay = () => {
-    setStage(0);
-    setRunId((prev) => prev + 1);
-  };
-
-  const handleSelectStage = (index) => {
-    setStage(index);
-    setRunId((prev) => prev + 1);
-  };
-
-  const activeStage = STAGES[stage];
-  const isFinalCrest = stage === STAGES.length - 1;
-
+export default function MangosteenLifecycleAnim({
+  onSequenceComplete,
+  mode = 'fullscreen',
+  plant = null,
+}) {
   return (
-    <section
-      aria-label="Mangosteen 5-stage botanical life-cycle animation"
-      className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#0D1117] shadow-2xl neon-emerald-glow"
-    >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#39FF14]/60 to-transparent"
-      />
-
-      <div className="relative z-10 flex items-center justify-end px-4 pt-4 sm:px-6 sm:pt-5">
-        <button
-          type="button"
-          onClick={handleReplay}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-[#050505]/85 px-3.5 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-[#39FF14]/60 hover:text-[#39FF14] active:scale-95"
-        >
-          <RotateCcw className="h-3.5 w-3.5" />
-          <span>Replay</span>
-        </button>
-      </div>
-
-      <div className="relative mx-auto flex max-w-md flex-col items-center px-3 pt-2 pb-4 sm:px-6">
-        <svg
-          viewBox="0 0 360 292"
-          className="h-auto w-full max-w-[360px] select-none overflow-visible"
-          role="img"
-          aria-label={activeStage.label}
-        >
-          <defs>
-            <filter id="ms-neon-glow" x="-30%" y="-30%" width="160%" height="160%">
+    <IntroStageShell
+      ariaLabel="Mangosteen 5-stage botanical life-cycle animation"
+      stages={STAGES}
+      accentColor="#C084FC"
+      onSequenceComplete={onSequenceComplete}
+      mode={mode}
+      plant={plant}
+      defs={
+        <>
+          <filter id="ms-neon-glow" x="-30%" y="-30%" width="160%" height="160%">
               <feGaussianBlur stdDeviation="3.1" result="blur" />
               <feMerge>
                 <feMergeNode in="blur" />
@@ -590,78 +535,18 @@ export default function MangosteenLifecycleAnim({ onSequenceComplete }) {
               <stop offset="55%" stopColor="#39FF14" stopOpacity="0.14" />
               <stop offset="100%" stopColor="#050505" stopOpacity="0" />
             </radialGradient>
-          </defs>
-
-          <AnimatePresence mode="wait">
-            {stage === 0 && <StageZeroDrop key={`s0-${runId}`} />}
-            {stage === 1 && <StageOneGermination key={`s1-${runId}`} />}
-            {stage === 2 && <StageTwoOppositeSapling key={`s2-${runId}`} />}
-            {stage === 3 && <StageThreePyramidalCrown key={`s3-${runId}`} />}
-            {stage === 4 && <StageFourCrest key={`s4-${runId}`} />}
-          </AnimatePresence>
-        </svg>
-
-        <div className="flex min-h-[34px] items-center justify-center">
-          <AnimatePresence mode="wait">
-            {isFinalCrest && (
-              <motion.div
-                key={`badge-${runId}`}
-                initial={{ opacity: 0, y: 8, scale: 0.94 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -4 }}
-                transition={{ delay: 0.22, duration: 0.35 }}
-                className="inline-flex items-center gap-2 rounded-full border border-[#39FF14]/45 bg-[#39FF14]/10 px-4 py-1.5 shadow-[0_0_20px_rgba(57,255,20,0.18)]"
-              >
-                <ShieldCheck className="h-3.5 w-3.5 text-[#39FF14]" />
-                <span className="font-mono-tech text-[10px] font-semibold tracking-[0.18em] text-[#39FF14] uppercase sm:text-[11px]">
-                  SPECIES VERIFIED · FLORA ARCHIVE
-                </span>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-      </div>
-
-      <div className="border-t border-white/[0.08] bg-[#050505]/75 px-4 py-3.5 sm:px-6">
-        <div className="grid grid-cols-5 gap-2">
-          {STAGES.map((step, idx) => {
-            const isPast = idx < stage;
-            const isCurrent = idx === stage;
-            return (
-              <button
-                key={step.id}
-                type="button"
-                onClick={() => handleSelectStage(idx)}
-                className="group cursor-pointer py-1 focus:outline-none"
-                aria-label={step.label}
-              >
-                <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-                  {isPast && <div className="h-full w-full rounded-full bg-[#39FF14]" />}
-                  {isCurrent && step.duration !== null && (
-                    <motion.div
-                      key={`fill-${idx}-${runId}`}
-                      initial={{ width: '0%' }}
-                      animate={{ width: '100%' }}
-                      transition={{ duration: step.duration / 1000, ease: 'linear' }}
-                      className="h-full rounded-full bg-gradient-to-r from-[#39FF14] to-[#C084FC]"
-                    />
-                  )}
-                  {isCurrent && step.duration === null && (
-                    <motion.div
-                      key={`crest-fill-${runId}`}
-                      initial={{ width: '0%' }}
-                      animate={{ width: '100%' }}
-                      transition={{ duration: 1.15, ease: 'easeOut' }}
-                      className="h-full rounded-full bg-[#39FF14] shadow-[0_0_10px_#39FF14]"
-                    />
-                  )}
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-    </section>
+        </>
+      }
+      renderStage={(stage, runId) => (
+        <>
+          {stage === 0 && <StageZeroDrop key={`s0-${runId}`} />}
+          {stage === 1 && <StageOneGermination key={`s1-${runId}`} />}
+          {stage === 2 && <StageTwoOppositeSapling key={`s2-${runId}`} />}
+          {stage === 3 && <StageThreePyramidalCrown key={`s3-${runId}`} />}
+          {stage === 4 && <StageFourCrest key={`s4-${runId}`} />}
+        </>
+      )}
+      renderCrestOnly={() => <StageFourCrest />}
+    />
   );
 }
-

@@ -13,6 +13,7 @@ import {
   Globe2,
   Leaf,
   QrCode,
+  RotateCcw,
   Sparkles,
   Sprout,
   Trees,
@@ -97,17 +98,24 @@ const revealCard = {
 function TreeDetailPage() {
   const { slug } = useParams();
   const plant = slug ? PLANTS_REGISTRY[slug] : null;
-  const [isRevealed, setIsRevealed] = useState(false);
+  const [showIntro, setShowIntro] = useState(true);
+  const [introRunId, setIntroRunId] = useState(0);
 
   useEffect(() => {
-    setIsRevealed(false);
+    setShowIntro(true);
+    setIntroRunId((prev) => prev + 1);
     if (typeof window !== 'undefined') {
       window.scrollTo(0, 0);
     }
   }, [slug]);
 
   const handleSequenceComplete = useCallback(() => {
-    setIsRevealed(true);
+    setShowIntro(false);
+  }, []);
+
+  const handleReplayIntro = useCallback(() => {
+    setIntroRunId((prev) => prev + 1);
+    setShowIntro(true);
   }, []);
 
   if (!plant) {
@@ -149,71 +157,97 @@ function TreeDetailPage() {
   ];
 
   return (
-    <main className="mx-auto w-full max-w-4xl px-4 pt-6 pb-20 sm:px-6 sm:pt-8">
-      {/* Breadcrumb back to directory */}
-      <div className="mb-4 flex items-center">
-        <Link
-          to="/"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-400 transition hover:text-[#39FF14]"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          <span>Campus Flora Directory</span>
-        </Link>
-      </div>
+    <>
+      {/* Full-Screen Cinematic Logo-Reveal Intro Overlay (responsive across mobile, tablet & laptop) */}
+      <AnimatePresence mode="wait">
+        {showIntro && (
+          <AnimationComponent
+            key={`intro-${plant.slug}-${introRunId}`}
+            mode="fullscreen"
+            plant={plant}
+            onSequenceComplete={handleSequenceComplete}
+          />
+        )}
+      </AnimatePresence>
 
-      {/* Stage 1-5 Life-Cycle Animation Showcase */}
-      <AnimationComponent
-        key={plant.slug}
-        onSequenceComplete={handleSequenceComplete}
-      />
-
-      {/* Smoothly Revealed Botanical & Ecological Profile (appears only after full animation completes) */}
-      <AnimatePresence>
-        {isRevealed && (
-          <motion.div
-            key={`dossier-${plant.slug}`}
-            variants={revealContainer}
-            initial="hidden"
-            animate="visible"
-            className="mt-7 space-y-6"
-          >
-            {/* Hero Species Identity Card */}
-            <motion.section
-              variants={revealCard}
-              className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#0D1117] p-6 sm:p-8 amber-card-glow"
+      {/* Smoothly Revealed Botanical Field Guide (mounts only after full-screen intro completes) */}
+      <main className="mx-auto w-full max-w-4xl px-4 pt-6 pb-20 sm:px-6 sm:pt-8">
+        <AnimatePresence>
+          {!showIntro && (
+            <motion.div
+              key={`dossier-${plant.slug}`}
+              variants={revealContainer}
+              initial="hidden"
+              animate="visible"
+              className="space-y-6"
             >
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -top-24 -right-24 h-56 w-56 rounded-full bg-[#FFB703]/10 blur-3xl"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -bottom-24 -left-24 h-56 w-56 rounded-full bg-[#39FF14]/8 blur-3xl"
-              />
+              {/* Top Utility Row: Back to Directory + Replay Full-Screen Intro */}
+              <motion.div
+                variants={revealCard}
+                className="flex items-center justify-between gap-3"
+              >
+                <Link
+                  to="/"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-400 transition hover:text-[#39FF14]"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  <span>Campus Flora Directory</span>
+                </Link>
 
-              <div className="relative space-y-3">
-                <h1 className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
-                  {plant.commonName}
-                </h1>
+                <button
+                  type="button"
+                  onClick={handleReplayIntro}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-[#0D1117] px-3.5 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-[#39FF14]/60 hover:text-[#39FF14] active:scale-95"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  <span>Replay Intro</span>
+                </button>
+              </motion.div>
 
-                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <span className="font-malayalam text-2xl font-semibold text-[#FFB703] sm:text-3xl">
-                    {plant.localName}
-                  </span>
-                  <span className="font-mono-tech text-xs tracking-wider text-zinc-400 uppercase">
-                    ({plant.transliteration})
-                  </span>
+              {/* Hero Species Identity Card with Live Settled Botanical Crest */}
+              <motion.section
+                variants={revealCard}
+                className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#0D1117] p-6 sm:p-8 neon-emerald-glow"
+              >
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -top-24 -right-24 h-56 w-56 rounded-full bg-[#FFB703]/10 blur-3xl"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -bottom-24 -left-24 h-56 w-56 rounded-full bg-[#39FF14]/8 blur-3xl"
+                />
+
+                <div className="relative flex flex-col items-center gap-6 text-center sm:flex-row sm:items-center sm:gap-8 sm:text-left">
+                  {/* Live Glowing Stage-05 Botanical Crest */}
+                  <div className="w-40 shrink-0 sm:w-48">
+                    <AnimationComponent mode="crest" plant={plant} />
+                  </div>
+
+                  <div className="space-y-2.5">
+                    <h1 className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                      {plant.commonName}
+                    </h1>
+
+                    <div className="flex flex-wrap items-baseline justify-center gap-x-3 gap-y-1 sm:justify-start">
+                      <span className="font-malayalam text-2xl font-semibold text-[#FFB703] sm:text-3xl">
+                        {plant.localName}
+                      </span>
+                      <span className="font-mono-tech text-xs tracking-wider text-zinc-400 uppercase">
+                        ({plant.transliteration})
+                      </span>
+                    </div>
+
+                    <p className="text-base italic text-[#39FF14]/90 sm:text-lg">
+                      {plant.scientificName}
+                    </p>
+
+                    <p className="max-w-2xl pt-1 text-sm leading-relaxed text-zinc-300 sm:text-base">
+                      {plant.shortTagline}
+                    </p>
+                  </div>
                 </div>
-
-                <p className="text-base italic text-[#39FF14]/90 sm:text-lg">
-                  {plant.scientificName}
-                </p>
-
-                <p className="max-w-2xl pt-1 text-sm leading-relaxed text-zinc-300 sm:text-base">
-                  {plant.shortTagline}
-                </p>
-              </div>
-            </motion.section>
+              </motion.section>
 
             {/* Taxonomy & Geographical Origin Cards */}
             <motion.section
@@ -318,10 +352,11 @@ function TreeDetailPage() {
                 })}
               </div>
             </motion.section>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </main>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </main>
+    </>
   );
 }
 
